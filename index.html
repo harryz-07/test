@@ -4,6 +4,42 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>A note for you 💛</title>
+
+<!-- Home-screen app (needed for iPhone notifications) -->
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#e8927c" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="For you" />
+
+<!-- Push notifications (OneSignal) -->
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  // ⬇️ Paste your OneSignal App ID here (from onesignal.com → your app → Settings → Keys & IDs)
+  var ONESIGNAL_APP_ID = "YOUR_ONESIGNAL_APP_ID";
+
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async function (OneSignal) {
+    await OneSignal.init({
+      appId: ONESIGNAL_APP_ID,
+      allowLocalhostAsSecureOrigin: true, // lets you test on http://localhost
+    });
+  });
+
+  // Called when she opens today's note (a real tap = allowed to ask permission)
+  function askForPush() {
+    if (!window.OneSignalDeferred) return;
+    window.OneSignalDeferred.push(function (OneSignal) {
+      try {
+        if (OneSignal.Notifications.permission !== true) {
+          OneSignal.Notifications.requestPermission();
+        }
+      } catch (e) {}
+    });
+  }
+</script>
+
 <style>
   :root {
     --bg1: #fdf6f0;
@@ -76,6 +112,109 @@
     margin: 0 0 22px;
     text-transform: uppercase;
     letter-spacing: 0.14em;
+  }
+
+  /* The journey strip: Hari · Chennai  ✈ 427 km  Coimbatore · Ramya */
+  .journey {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 16px 14px;
+    box-shadow: 0 8px 24px rgba(120,100,140,.10);
+    margin: 0 0 14px;
+  }
+  .journey .place {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 70px;
+  }
+  .journey .pin { font-size: 1.3rem; line-height: 1; }
+  .journey .who {
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--ink);
+    margin-top: 3px;
+  }
+  .journey .where {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin-top: 1px;
+  }
+  .journey .path {
+    flex: 1 1 auto;
+    position: relative;
+    text-align: center;
+    min-width: 60px;
+  }
+  .journey .path::before {
+    content: "";
+    position: absolute;
+    left: 4px; right: 4px; top: 12px;
+    border-top: 2px dashed rgba(183,156,224,.65);
+    z-index: 0;
+  }
+  .journey .plane {
+    position: relative;
+    z-index: 1;
+    font-size: 1.15rem;
+    display: inline-block;
+  }
+  .journey .dist {
+    display: block;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ink);
+    margin-top: 5px;
+  }
+  .journey .apart {
+    display: block;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+  }
+
+  /* The little stats bar: days together · next meet */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 0 24px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 18px;
+    padding: 12px 8px 11px;
+    box-shadow: 0 8px 24px rgba(120,100,140,.10);
+    flex: 1 1 0;
+    min-width: 92px;
+  }
+  .stat .ico { font-size: 1.15rem; display: block; margin-bottom: 4px; }
+  .stat .num {
+    display: block;
+    font-size: 1.28rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .stat .lbl {
+    display: block;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    margin-top: 3px;
   }
 
   /* The envelope / open button */
@@ -194,6 +333,39 @@
     <p class="greeting" id="greeting"></p>
     <p class="date" id="date"></p>
 
+    <!-- The journey strip: who's where, and how far apart -->
+    <div class="journey hidden" id="journey">
+      <div class="place">
+        <span class="pin">📍</span>
+        <span class="who" id="jYouName"></span>
+        <span class="where" id="jYouCity"></span>
+      </div>
+      <div class="path">
+        <span class="plane">✈️</span>
+        <span class="dist" id="jDist"></span>
+        <span class="apart">apart</span>
+      </div>
+      <div class="place">
+        <span class="pin">📍</span>
+        <span class="who" id="jHerName"></span>
+        <span class="where" id="jHerCity"></span>
+      </div>
+    </div>
+
+    <!-- The us-stats bar (hidden until it has something to show) -->
+    <div class="stats hidden" id="stats">
+      <div class="stat hidden" id="statDaysBox">
+        <span class="ico">💛</span>
+        <span class="num" id="statDays"></span>
+        <span class="lbl">days together</span>
+      </div>
+      <div class="stat hidden" id="statMeetBox">
+        <span class="ico">✈️</span>
+        <span class="num" id="statMeet"></span>
+        <span class="lbl" id="statMeetLbl">until we meet</span>
+      </div>
+    </div>
+
     <!-- Step 1: the sealed envelope -->
     <button class="envelope" id="envelope">
       <span class="seal">💌</span>
@@ -253,8 +425,85 @@
   var hour = new Date().getHours();
   var timeWord = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   var name = (CONFIG.herName && CONFIG.herName.trim()) ? CONFIG.herName.trim() : "you";
-  document.getElementById("greeting").textContent = timeWord + ", " + name + " 💛";
+  document.getElementById("greeting").textContent = timeWord + ", " + name + " ❤️";
   document.getElementById("date").textContent = prettyDate(today);
+
+  // --- the us-stats bar: distance · days together · next meet ---
+  renderStats();
+
+  function renderStats() {
+    var us = (typeof CONFIG !== "undefined" && CONFIG.us) ? CONFIG.us : null;
+    if (!us) return;
+    var shown = false;
+
+    // The journey strip: who's where + straight-line distance
+    if (us.you && us.her) {
+      document.getElementById("jYouName").textContent = us.you.name || "You";
+      document.getElementById("jYouCity").textContent = us.you.city || "";
+      document.getElementById("jHerName").textContent = us.her.name || name;
+      document.getElementById("jHerCity").textContent = us.her.city || "";
+      if (hasCoords(us.you) && hasCoords(us.her)) {
+        var km = haversineKm(us.you, us.her);
+        var miles = us.units === "mi";
+        var val = miles ? km * 0.621371 : km;
+        var unit = miles ? "mi" : "km";
+        document.getElementById("jDist").textContent = formatDistance(val) + " " + unit;
+      } else {
+        document.getElementById("jDist").textContent = "";
+      }
+      document.getElementById("journey").classList.remove("hidden");
+    }
+
+    // Days together
+    if (us.togetherSince) {
+      var since = midnight(parseDate(us.togetherSince));
+      var days = Math.floor((today - since) / DAY);
+      if (!isNaN(days) && days >= 0) {
+        document.getElementById("statDays").textContent = days.toLocaleString();
+        reveal("statDaysBox"); shown = true;
+      }
+    }
+
+    // Next meet countdown
+    if (us.nextMeet) {
+      var meet = midnight(parseDate(us.nextMeet));
+      var left = Math.round((meet - today) / DAY);
+      var meetEl = document.getElementById("statMeet");
+      var meetLbl = document.getElementById("statMeetLbl");
+      if (!isNaN(left)) {
+        if (left > 0) {
+          meetEl.textContent = left;
+          meetLbl.textContent = left === 1 ? "day until we meet" : "days until we meet";
+          reveal("statMeetBox"); shown = true;
+        } else if (left === 0) {
+          meetEl.textContent = "today";
+          meetLbl.textContent = "we meet 🎉";
+          reveal("statMeetBox"); shown = true;
+        }
+        // if the date has passed, we just hide it (update nextMeet to the next one)
+      }
+    }
+
+    if (shown) document.getElementById("stats").classList.remove("hidden");
+  }
+
+  function hasCoords(p) {
+    return typeof p.lat === "number" && typeof p.lon === "number" && !(p.lat === 0 && p.lon === 0);
+  }
+  function haversineKm(a, b) {
+    var R = 6371, rad = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+    var la1 = a.lat * rad, la2 = b.lat * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(la1) * Math.cos(la2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function formatDistance(v) {
+    if (v >= 100) return Math.round(v).toLocaleString();
+    if (v >= 10) return v.toFixed(0);
+    return v.toFixed(1);
+  }
+  function reveal(id) { document.getElementById(id).classList.remove("hidden"); }
 
   var todaysNote = noteForDate(today);
 
@@ -290,6 +539,7 @@
     }
     recordVisit();
     archiveBtn.classList.remove("hidden");
+    if (typeof askForPush === "function") askForPush();
   }
 
   // --- streak tracking ---

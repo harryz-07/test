@@ -22,7 +22,7 @@
 
 const CONFIG = {
   // Her name — shown in the greeting.
-  herName: "friend",
+  herName: "Sri",
 
   // Your name — signs off each note. Leave "" to hide.
   fromName: "",
@@ -30,6 +30,27 @@ const CONFIG = {
   // Day 1 of the notes. Format: "YYYY-MM-DD".
   // The app counts days from here to pick which note to show.
   startDate: "2026-07-02",
+
+  // ----- The little stats bar at the top (distance / days / next meet) -----
+  us: {
+    // The day you two became "us". Used for "N days together".
+    // Format: "YYYY-MM-DD".  Leave "" to hide that stat.
+    togetherSince: "2025-07-12",
+
+    // The day you'll next see each other. Counts down to it.
+    // Format: "YYYY-MM-DD".  Leave "" if you don't know yet.
+    nextMeet: "2026-12-27",
+
+    // Where each of you is. The app measures the straight-line
+    // distance between these two points.
+    // Tip: to get lat/lon, search the city on Google Maps, right-click
+    // the spot, and the numbers at the top are "lat, lon".
+    you: { name: "Hari",  city: "Chennai",     lat: 13.0827, lon: 80.2707 },
+    her: { name: "Ramya", city: "Coimbatore",  lat: 11.0168, lon: 76.9558 },
+
+    // "km" or "mi"
+    units: "km",
+  },
 };
 
 // One per day, in order. Replace these with your own words. 💛
