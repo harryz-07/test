@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>A note for you 💛</title>
+<style>
+  :root {
+    --bg1: #fdf6f0;
+    --bg2: #f3ecfb;
+    --bg3: #eaf4f4;
+    --card: rgba(255, 255, 255, 0.72);
+    --ink: #4a4453;
+    --ink-soft: #8b8496;
+    --accent: #e8927c;
+    --accent-2: #b79ce0;
+    --shadow: 0 18px 50px rgba(120, 100, 140, 0.18);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { height: 100%; margin: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    color: var(--ink);
+    background: linear-gradient(135deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+    background-attachment: fixed;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px calc(28px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+
+  /* soft floating blobs for warmth */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.5;
+    z-index: 0;
+    pointer-events: none;
+    animation: drift 18s ease-in-out infinite;
+  }
+  .blob.a { width: 320px; height: 320px; background: #f6c6b8; top: -80px; left: -60px; }
+  .blob.b { width: 300px; height: 300px; background: #cdb8f0; bottom: -90px; right: -70px; animation-delay: -6s; }
+  .blob.c { width: 220px; height: 220px; background: #b8e0dc; top: 40%; right: -40px; animation-delay: -12s; }
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(20px, -24px) scale(1.08); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .blob { animation: none; }
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 540px;
+    text-align: center;
+  }
+
+  .greeting {
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    color: var(--ink-soft);
+    margin: 0 0 4px;
+  }
+  .date {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    margin: 0 0 22px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  /* The envelope / open button */
+  .envelope {
+    cursor: pointer;
+    border: none;
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 26px;
+    padding: 46px 30px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    transition: transform 0.35s cubic-bezier(.2,.9,.3,1.2), box-shadow 0.35s;
+    color: var(--ink);
+  }
+  .envelope:hover { transform: translateY(-4px); box-shadow: 0 24px 60px rgba(120,100,140,.24); }
+  .envelope:active { transform: translateY(-1px) scale(0.995); }
+  .envelope .seal {
+    font-size: 3.2rem;
+    display: block;
+    margin-bottom: 14px;
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+  .envelope .prompt { font-size: 1.12rem; font-weight: 600; }
+  .envelope .sub { font-size: 0.85rem; color: var(--ink-soft); margin-top: 6px; }
+
+  /* The note card, revealed */
+  .card {
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 26px;
+    padding: 40px 30px 34px;
+    box-shadow: var(--shadow);
+    text-align: left;
+  }
+  .card .note {
+    font-size: 1.4rem;
+    line-height: 1.55;
+    font-weight: 500;
+    white-space: pre-wrap;
+    margin: 0;
+  }
+  .card .sign {
+    margin-top: 22px;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    text-align: right;
+    font-style: italic;
+  }
+
+  .hidden { display: none !important; }
+
+  /* reveal animation */
+  .reveal { animation: rise 0.55s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .footer {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+  .streak {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  .link {
+    background: none;
+    border: none;
+    color: var(--accent-2);
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 6px;
+  }
+  .link:hover { color: var(--accent); }
+
+  /* Archive of past notes */
+  .archive {
+    margin-top: 14px;
+    text-align: left;
+    max-height: 46vh;
+    overflow-y: auto;
+    width: 100%;
+  }
+  .archive .item {
+    background: rgba(255,255,255,0.55);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 6px 18px rgba(120,100,140,.08);
+  }
+  .archive .item .d {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  .archive .item .t { font-size: 0.98rem; line-height: 1.45; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+  <div class="blob a"></div>
+  <div class="blob b"></div>
+  <div class="blob c"></div>
+
+  <div class="wrap">
+    <p class="greeting" id="greeting"></p>
+    <p class="date" id="date"></p>
+
+    <!-- Step 1: the sealed envelope -->
+    <button class="envelope" id="envelope">
+      <span class="seal">💌</span>
+      <div class="prompt">You have a note today</div>
+      <div class="sub">tap to open</div>
+    </button>
+
+    <!-- Step 2: the revealed note -->
+    <div class="card hidden" id="card">
+      <p class="note" id="noteText"></p>
+      <p class="sign hidden" id="sign"></p>
+    </div>
+
+    <div class="footer">
+      <div class="streak" id="streak"></div>
+      <button class="link hidden" id="archiveBtn">read past notes</button>
+    </div>
+
+    <div class="archive hidden" id="archive"></div>
+  </div>
+
+<script src="notes.js"></script>
+<script>
+(function () {
+  var DAY = 86400000;
+
+  // --- date helpers (local time, date-only) ---
+  function parseDate(str) {
+    var p = String(str).split("-");
+    return new Date(+p[0], (+p[1]) - 1, +p[2]);
+  }
+  function midnight(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function key(d) {
+    var m = ("0" + (d.getMonth() + 1)).slice(-2);
+    var day = ("0" + d.getDate()).slice(-2);
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function prettyDate(d) {
+    return d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  }
+
+  var today = midnight(new Date());
+  var start = midnight(parseDate(CONFIG.startDate));
+  var dayIndex = Math.floor((today - start) / DAY); // 0-based; can be negative if before start
+
+  // Pick the note for a given date
+  function noteForDate(d) {
+    var k = key(d);
+    if (typeof SPECIAL !== "undefined" && SPECIAL[k]) return SPECIAL[k];
+    if (!NOTES || NOTES.length === 0) return "";
+    var idx = Math.floor((midnight(d) - start) / DAY);
+    if (idx < 0) return null; // before the journey started
+    return NOTES[((idx % NOTES.length) + NOTES.length) % NOTES.length];
+  }
+
+  // --- greeting ---
+  var hour = new Date().getHours();
+  var timeWord = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  var name = (CONFIG.herName && CONFIG.herName.trim()) ? CONFIG.herName.trim() : "you";
+  document.getElementById("greeting").textContent = timeWord + ", " + name + " 💛";
+  document.getElementById("date").textContent = prettyDate(today);
+
+  var todaysNote = noteForDate(today);
+
+  var envelope = document.getElementById("envelope");
+  var card = document.getElementById("card");
+  var noteText = document.getElementById("noteText");
+  var sign = document.getElementById("sign");
+  var streakEl = document.getElementById("streak");
+  var archiveBtn = document.getElementById("archiveBtn");
+  var archive = document.getElementById("archive");
+
+  if (todaysNote === null || todaysNote === "") {
+    // No note yet (before start date, or empty list)
+    envelope.querySelector(".prompt").textContent = "Nothing for today yet 🌱";
+    envelope.querySelector(".sub").textContent = "check back soon";
+    envelope.style.cursor = "default";
+  } else {
+    envelope.addEventListener("click", openNote);
+    // Auto-open if already opened today (nice for repeat visits)
+    if (localStorage.getItem("dn-opened") === key(today)) {
+      openNote(true);
+    }
+  }
+
+  function openNote(skipAnim) {
+    envelope.classList.add("hidden");
+    card.classList.remove("hidden");
+    if (skipAnim !== true) card.classList.add("reveal");
+    noteText.textContent = todaysNote;
+    if (CONFIG.fromName && CONFIG.fromName.trim()) {
+      sign.textContent = "— " + CONFIG.fromName.trim();
+      sign.classList.remove("hidden");
+    }
+    recordVisit();
+    archiveBtn.classList.remove("hidden");
+  }
+
+  // --- streak tracking ---
+  function recordVisit() {
+    var last = localStorage.getItem("dn-opened");
+    var todayKey = key(today);
+    if (last === todayKey) { showStreak(); return; }
+
+    var count = parseInt(localStorage.getItem("dn-streak") || "0", 10);
+    var yest = key(new Date(today - DAY));
+    count = (last === yest) ? count + 1 : 1;
+
+    localStorage.setItem("dn-streak", String(count));
+    localStorage.setItem("dn-opened", todayKey);
+    showStreak();
+  }
+  function showStreak() {
+    var count = parseInt(localStorage.getItem("dn-streak") || "1", 10);
+    streakEl.textContent = count > 1
+      ? "🔥 " + count + " days in a row — I love that you keep coming back."
+      : "";
+  }
+
+  // --- archive of past notes ---
+  var archiveOpen = false;
+  archiveBtn.addEventListener("click", function () {
+    archiveOpen = !archiveOpen;
+    if (!archiveOpen) { archive.classList.add("hidden"); archiveBtn.textContent = "read past notes"; return; }
+    buildArchive();
+    archive.classList.remove("hidden");
+    archiveBtn.textContent = "hide past notes";
+  });
+
+  function buildArchive() {
+    archive.innerHTML = "";
+    // show up to the last 30 days, most recent first, excluding today
+    var maxBack = Math.min(dayIndex, 30);
+    if (maxBack <= 0) {
+      archive.innerHTML = '<div class="item"><div class="t">No past notes yet — this is day one. 🌸</div></div>';
+      return;
+    }
+    for (var i = 1; i <= maxBack; i++) {
+      var d = midnight(new Date(today - i * DAY));
+      var n = noteForDate(d);
+      if (n === null || n === "") continue;
+      var item = document.createElement("div");
+      item.className = "item";
+      var dd = document.createElement("div");
+      dd.className = "d";
+      dd.textContent = prettyDate(d);
+      var tt = document.createElement("div");
+      tt.className = "t";
+      tt.textContent = n;
+      item.appendChild(dd);
+      item.appendChild(tt);
+      archive.appendChild(item);
+    }
+  }
+})();
+</script>
+</body>
+</html>
